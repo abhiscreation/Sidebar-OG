@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sidebar with Dropdown Menu</title>
+
+<link
+rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link href="https://fonts.cdnfonts.com/css/nexa-bold" rel="stylesheet">
+
+<style>
+body {
+margin: 0;
+height: 100vh;
+background: #222222;
+display: flex;
+justify-content: center;
+align-items: center;
+font-family: 'Nexa Bold', Arial, sans-serif;
+}
+
+/* Sidebar wrapper */
+.sidebar {
+display: flex;
+background: #444;
+height: 800px;
+border-radius: 10px;
+overflow: hidden;
+gap: 2px;
+box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+}
+
+/* Left Column */
+.sidebar-left {
+width: 60px;
+background: #000000;
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+padding: 10px 0;
+}
+
+.sidebar-left .top-icons,
+.sidebar-left .bottom-icons {
+display: flex;
+flex-direction: column;
+}
+
+.sidebar-left .icon {
+width: 32px;
+height: 32px;
+margin: 5px auto;
+display: flex;
+align-items: center;
+justify-content: center;
+color: #ccc;
+border-radius: 6px;
+cursor: pointer;
+transition: all 0.3s;
+}
+
+.sidebar-left .icon:hover {
+background: #222222;
+}
+
+.sidebar-left .icon.selected {
+background: #222222;
+color: #fff;
+box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+}
+
+/* Right Column */
+.sidebar-right {
+width: 60px;
+background: #000000;
+display: flex;
+flex-direction: column;
+transition: width 0.3s ease;
+overflow: hidden;
+}
+
+.sidebar-right.collapsed {
+width: 60px;
+}
+
+.sidebar-right.expanded {
+width: 240px;
+}
+
+.sidebar-right .icon {
+width: 40px;
+height: 40px;
+margin: 5px auto;
+display: flex;
+align-items: center;
+justify-content: center;
+color: #ccc;
+border-radius: 6px;
+cursor: pointer;
+position: relative;
+transition: all 0.3s;
+}
+
+.sidebar-right .icon:hover {
+background: #222222;
+box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+}
+
+/* Dashboard header */
+.dashboard-header {
+position: absolute;
+top: 15px;
+left: 15px;
+opacity: 0;
+display: none;
+transition: opacity 0.3s ease;
+}
+
+.sidebar-right.expanded .dashboard-header {
+opacity: 1;
+display: block;
+}
+
+.dashboard-title {
+color: white;
+font-size: 18px;
+font-weight: bold;
+margin: 0;
+font-family: 'Nexa Bold', Arial, sans-serif;
+}
+
+/* Layout for fixed icons row and sliding chevron */
+.sidebar-right .fixed-icons {
+position: relative;
+padding-top: 50px;
+}
+.sidebar-right .toggle {
+position: absolute;
+top: 5px;
+left: 10px;
+right: auto;
+margin: 0;
+transition: left 0.3s ease;
+}
+
+.sidebar-right.expanded .toggle {
+left: calc(100% - 50px);
+}
+
+.sidebar-right .icon input {
+display: none;
+position: absolute;
+left: 50px;
+width: 120px;
+height: 30px;
+border: none;
+border-radius: 4px;
+padding: 0 8px;
+outline: none;
+background: #181818;
+color: #fff;
+}
+
+.sidebar-right.expanded .search i {
+display: none;
+}
+
+.sidebar-right.expanded .search input {
+display: block;
+}
+
+/* Center the search bar only in expanded state */
+.sidebar-right.expanded .search {
+width: 100%;
+justify-content: center;
+padding: 0 10px;
+}
+
+.sidebar-right.expanded .search input {
+position: static;
+left: auto;
+width: 100%;
+max-width: 180px;
+height: 30px;
+margin: 0 auto;
+margin-right: 32px;
+}
+
+/* White outline for Search icon only when collapsed */
+.sidebar-right.collapsed .search {
+box-shadow: inset 0 0 0 2px #222222;
+border-radius: 6px;
+}
+
+.dynamic-icons {
+margin-top: 10px;
+overflow-y: auto;
+flex-grow: 1;
+}
+
+/* Custom scrollbar */
+.dynamic-icons::-webkit-scrollbar {
+width: 4px;
+}
+
+.dynamic-icons::-webkit-scrollbar-track {
+background: #222;
+}
+
+.dynamic-icons::-webkit-scrollbar-thumb {
+background: #555;
+border-radius: 2px;
+}
+
+.dynamic-icons::-webkit-scrollbar-thumb:hover {
+background: #777;
+}
+
+/* Chevron arrow icon */
+.fa-chevron-right,
+.fa-chevron-left {
+font-size: 18px;
+}
+
+/* Menu item with label */
+.menu-item {
+display: flex;
+align-items: center;
+width: 100%;
+padding: 2px 0;
+transition: background 0.2s;
+position: relative;
+border-radius: 12px;
+cursor: pointer;
+}
+
+.menu-item.has-dropdown {
+cursor: pointer;
+}
+
+.sidebar-right.expanded .menu-item {
+width: 94%;
+margin: 0 auto;
+}
+
+.sidebar-right.expanded .menu-item:hover {
+background: #222222;
+border-radius: 12px;
+box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+}
+
+.menu-icon {
+width: 32px;
+min-width: 32px;
+height: 32px;
+display: flex;
+align-items: center;
+justify-content: center;
+color: #ccc;
+border-radius: 12px;
+transition: all 0.3s;
+}
+
+.sidebar-right.collapsed .menu-icon {
+margin: 0 auto;
+}
+
+.sidebar-right.expanded .menu-icon {
+margin: 0;
+}
+
+.menu-label {
+color: white;
+font-size: 14px;
+margin-left: 10px;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+padding-right: 30px;
+opacity: 0;
+width: 0;
+display: none;
+transition: opacity 0.3s ease, width 0.3s ease;
+flex-grow: 1;
+}
+
+.sidebar-right.expanded .menu-label {
+opacity: 1;
+width: auto;
+display: block;
+max-width: calc(100% - 70px);
+}
+
+/* Dropdown icon */
+.dropdown-icon {
+margin-right: 15px;
+transition: transform 0.3s ease;
+opacity: 0;
+display: none;
+color: white;
+}
+
+.sidebar-right.expanded .dropdown-icon {
+opacity: 1;
+display: block;
+}
+
+.menu-item.dropdown-open .dropdown-icon {
+transform: rotate(180deg);
+}
+
+/* Dropdown menu */
+.dropdown-menu {
+max-height: 0;
+overflow: hidden;
+transition: max-height 0.3s ease;
+padding-left: 32px;
+}
+
+.dropdown-menu.dropdown-open {
+max-height: 500px;
+}
+
+.dropdown-item {
+display: flex;
+align-items: center;
+padding: 6px 8px;
+color: #ccc;
+font-size: 13px;
+transition: background 0.2s;
+border-radius: 8px;
+margin: 2px 8px 2px 0;
+cursor: pointer;
+}
+
+.dropdown-item:hover {
+background: #222222;
+color: white;
+}
+
+/* Menu heading */
+.menu-heading {
+color: #888;
+font-size: 12px;
+text-transform: uppercase;
+margin: 15px 0 5px 15px;
+letter-spacing: 1px;
+opacity: 0;
+height: 0;
+overflow: hidden;
+transition: opacity 0.3s ease, height 0.3s ease;
+}
+
+.sidebar-right.expanded .menu-heading {
+opacity: 1;
+height: auto;
+}
+
+/* Divider */
+.menu-divider {
+height: 1px;
+background: #333;
+margin: 10px 0;
+opacity: 0;
+transition: opacity 0.3s ease;
+}
+
+.sidebar-right.expanded .menu-divider {
+opacity: 1;
+}
+
+.color-white {
+color: white;
+}
+</style>
+</head>
+<body>
+<div class="sidebar">
+<!-- Left Column -->
+<div class="sidebar-left">
+<div class="top-icons">
+<div class="icon company" data-menu="company">
+<i class="fa-solid fa-building"></i>
+</div>
+<div class="icon newspaper" data-menu="newspaper">
+<i class="fa-solid fa-newspaper"></i>
+</div>
+<div class="icon memo" data-menu="memo">
+<i class="fa-solid fa-clipboard-check"></i>
+</div>
+</div>
+<div class="bottom-icons">
+<div class="icon settings" data-menu="settings">
+<i class="fa-solid fa-gear"></i>
+</div>
+<div class="icon profile" data-menu="profile">
+<i class="fa-solid fa-user"></i>
+</div>
+</div>
+</div>
+
+<!-- Right Column -->
+<div class="sidebar-right collapsed">
+<div class="fixed-icons">
+<div class="dashboard-header">
+<h2 class="dashboard-title">Dashboard</h2>
+</div>
+<div class="icon toggle">
+<i class="fa-solid fa-chevron-right"></i>
+</div>
+<div class="icon search">
+<i class="fa-solid fa-magnifying-glass"></i>
+<input type="text" placeholder="Search..." />
+</div>
+</div>
+<div class="dynamic-icons"></div>
+</div>
+</div>
+
+<script>
+let collapsed = false;
+const leftIcons = document.querySelectorAll(".sidebar-left .icon");
+const dynamicIcons = document.querySelector(".dynamic-icons");
+const toggleBtn = document.querySelector(".toggle");
+const sidebarRight = document.querySelector(".sidebar-right");
+const toggleIcon = toggleBtn.querySelector("i");
+
+// Menu definitions with labels and headings
+const menus = {
+company: [],
+newspaper: [
+{
+icon: "fa-eye",
+label: "Overview",
+heading: "Dashboard Types",
+hasDropdown: true,
+dropdownItems: [
+{ label: "Sales Dashboard" },
+{ label: "Marketing Dashboard" },
+{ label: "Operations Dashboard" },
+{ label: "Financial Dashboard" },
+],
+},
+{
+icon: "fa-window-restore",
+label: "Executive Summary",
+hasDropdown: true,
+dropdownItems: [
+{ label: "Revenue Overview" },
+{ label: "Key Performance Indicators" },
+{ label: "Strategic Goals Progress" },
+{ label: "Department Highlights" },
+],
+},
+{
+icon: "fa-grip-lines-vertical",
+label: "Operations Dashboard",
+hasDropdown: true,
+dropdownItems: [
+{ label: "Project Timeline" },
+{ label: "Resource Allocation" },
+{ label: "Team Performance" },
+{ label: "Capacity Planning" },
+],
+},
+{ icon: "fa-chart-line", label: "Financial Dashboard" },
+{
+icon: "fa-clipboard",
+label: "Weekly Reports",
+heading: "Report Summaries",
+},
+{ icon: "fa-star", label: "Monthly Insights" },
+{ icon: "fa-eye", label: "Quaterly Analysis" },
+{
+icon: "fa-grip-lines-vertical",
+label: "Performance Metrics",
+heading: "Business Intelligence",
+},
+{ icon: "fa-chart-line", label: "Predictive Analytics" },
+],
+memo: [
+{ icon: "fa-plus", label: "New Task", heading: "Quick Actions" },
+{ icon: "fa-filter", label: "Filter Tasks" },
+{ icon: "fa-clock", label: "Recent Tasks", heading: "My Tasks" },
+{ icon: "fa-chart-pie", label: "Task Statistics" },
+{ icon: "fa-check", label: "Completed Tasks" },
+{ icon: "fa-flag", label: "Priority Tasks", heading: "Others" },
+{ icon: "fa-box-archive", label: "Archived Tasks" },
+],
+settings: [
+{ icon: "fa-sliders", label: "General Settings" },
+{ icon: "fa-lock", label: "Privacy & Security" },
+{ icon: "fa-bell", label: "Notifications" },
+{ icon: "fa-palette", label: "Appearance" },
+{ icon: "fa-shield-halved", label: "Account Security" },
+],
+profile: [
+{ icon: "fa-user-circle", label: "Profile Details" },
+{ icon: "fa-envelope", label: "Messages" },
+{ icon: "fa-calendar", label: "Events" },
+{ icon: "fa-heart", label: "Favorites" },
+{ icon: "fa-right-from-bracket", label: "Logout" },
+],
+};
+
+// Handle left column click
+leftIcons.forEach((icon) => {
+icon.addEventListener("click", () => {
+leftIcons.forEach((i) => i.classList.remove("selected"));
+icon.classList.add("selected");
+
+const menuType = icon.getAttribute("data-menu");
+loadMenu(menuType);
+});
+});
+
+// Load right column menu
+function loadMenu(type) {
+dynamicIcons.innerHTML = "";
+let currentHeading = "";
+
+menus[type].forEach((item) => {
+// Add heading if specified and different from current
+if (item.heading && item.heading !== currentHeading) {
+const heading = document.createElement("div");
+heading.classList.add("menu-heading");
+heading.textContent = item.heading;
+dynamicIcons.appendChild(heading);
+currentHeading = item.heading;
+}
+
+// Create menu item
+const menuItem = document.createElement("div");
+menuItem.classList.add("menu-item");
+if (item.hasDropdown) {
+menuItem.classList.add("has-dropdown");
+}
+
+menuItem.innerHTML = `
+<div class="menu-icon">
+<i class="fa-solid ${item.icon}"></i>
+</div>
+<div class="menu-label">${item.label}</div>
+${
+item.hasDropdown
+? '<div class="dropdown-icon"><i class="fas fa-chevron-down"></i></div>'
+: ""
+}
+`;
+
+dynamicIcons.appendChild(menuItem);
+
+// Add dropdown menu if needed - append it separately below the menu item
+if (item.hasDropdown && item.dropdownItems) {
+const dropdownMenu = document.createElement("div");
+dropdownMenu.classList.add("dropdown-menu");
+
+item.dropdownItems.forEach((dropdownItem) => {
+const dropdownItemElement = document.createElement("div");
+dropdownItemElement.classList.add("dropdown-item");
+dropdownItemElement.textContent = dropdownItem.label;
+dropdownMenu.appendChild(dropdownItemElement);
+});
+
+dynamicIcons.appendChild(dropdownMenu);
+
+// Add click event for dropdown
+menuItem.addEventListener("click", function (e) {
+if (sidebarRight.classList.contains("expanded")) {
+this.classList.toggle("dropdown-open");
+dropdownMenu.classList.toggle("dropdown-open");
+e.stopPropagation();
+}
+});
+}
+
+// Add divider after heading group if needed
+if (
+item.heading &&
+menus[type].indexOf(item) === menus[type].length - 1
+) {
+const divider = document.createElement("div");
+divider.classList.add("menu-divider");
+dynamicIcons.appendChild(divider);
+}
+});
+}
+
+// Toggle expand/collapse
+toggleBtn.addEventListener("click", () => {
+if (sidebarRight.classList.contains("collapsed")) {
+sidebarRight.classList.remove("collapsed");
+sidebarRight.classList.add("expanded");
+toggleIcon.classList.remove("fa-chevron-right");
+toggleIcon.classList.add("fa-chevron-left");
+} else {
+sidebarRight.classList.remove("expanded");
+sidebarRight.classList.add("collapsed");
+toggleIcon.classList.remove("fa-chevron-left");
+toggleIcon.classList.add("fa-chevron-right");
+
+// Close all dropdowns when collapsing sidebar
+document
+.querySelectorAll(".menu-item.dropdown-open")
+.forEach((item) => {
+item.classList.remove("dropdown-open");
+});
+}
+});
+
+// Load default menu
+loadMenu("memo");
+document.querySelector(".memo").classList.add("selected");
+</script>
+</body>
+</html>
